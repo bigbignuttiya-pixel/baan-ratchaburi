@@ -127,10 +127,11 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betw
 .gantt{margin-top:22px;display:grid;grid-template-columns:minmax(150px,260px) repeat(10,minmax(0,1fr));gap:4px 3px;font-size:14px;align-items:center}
 .gantt .h{color:var(--mut);text-align:center;font-size:12.5px}.gantt i{height:16px;border-radius:3px;background:var(--wood);display:block}
 @media(max-width:760px){.dwg2,.tiers{grid-template-columns:minmax(0,1fr)}.gantt{grid-template-columns:120px repeat(10,minmax(0,1fr));font-size:12.5px}}
+.vids.rooms{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.vids.rooms video{aspect-ratio:9/16;width:100%;object-fit:cover}
 </style>
 </head>
 <body>
-<nav><div class="wrap"><b>บ้านราชบุรี</b><a href="#gallery">ภาพ</a><a href="#video">วิดีโอ</a><a href="#plans">ผังบ้าน</a><a href="#interior">ตกแต่งภายใน</a><a href="#specs">วัสดุ</a><a href="#drawings">แบบ 2D</a><a href="#budget">งบ & แผนงาน</a><a href="#changes">การแก้แบบ</a><a class="btn pri" href="studio.html">เปิดโมเดล 3D</a></div></nav>
+<nav><div class="wrap"><b>บ้านราชบุรี</b><a href="#gallery">ภาพ</a><a href="#video">วิดีโอ</a><a href="#rooms3d">แต่ละห้อง</a><a href="#plans">ผังบ้าน</a><a href="#interior">ตกแต่งภายใน</a><a href="#specs">วัสดุ</a><a href="#drawings">แบบ 2D</a><a href="#budget">งบ & แผนงาน</a><a href="#changes">การแก้แบบ</a><a class="btn pri" href="studio.html">เปิดโมเดล 3D</a></div></nav>
 
 <header class="hero">
   <img src="img/01_exterior_day.jpg" alt="ภาพจำลองภายนอกบ้านราชบุรี ตอนกลางวัน">
@@ -159,7 +160,18 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betw
   <div class="vids">
     <div><video src="house_360.mp4" controls playsinline preload="metadata" poster="img/08_aerial.jpg"></video><p>รอบบ้าน 360° · 15 วินาที</p></div>
     <div><video src="house_tour.mp4" controls playsinline preload="metadata" poster="img/02_living.jpg"></video><p>เดินชมภายใน: เฉลียง ห้องรับแขก ครัว ห้องทานอาหาร บันได และห้องนอน 1 · 25 วินาที</p></div>
-    <div><video src="master_bedroom_animated.mp4" controls playsinline preload="metadata" poster="img/master_anim_poster.jpg"></video><p>ห้องนอนใหญ่มุมบน: ตู้เปิดบาน ลิ้นชักเลื่อน เฟอร์นิเจอร์ขยับ · 8 วินาที</p></div>
+  </div>
+</div></section>
+<section id="rooms3d"><div class="wrap">
+  <h2>มุมบนแต่ละห้อง — ประตู ลิ้นชัก และเฟอร์นิเจอร์ขยับได้</h2>
+  <div class="vids rooms">
+    <div><video src="room_kitchen.mp4" controls playsinline preload="none" poster="img/room_kitchen_poster.jpg"></video><p>ครัว: ตู้โชว์กระจกเปิดบาน ลิ้นชักเกาะกลางเลื่อนออก · 8 วินาที</p></div>
+    <div><video src="room_bar.mp4" controls playsinline preload="none" poster="img/room_bar_poster.jpg"></video><p>บาร์: สตูลเลื่อนออกทีละตัว · 8 วินาที</p></div>
+    <div><video src="room_living.mp4" controls playsinline preload="none" poster="img/room_living_poster.jpg"></video><p>ห้องรับแขก: โต๊ะกลางและโคมตั้งพื้นขยับ · 8 วินาที</p></div>
+    <div><video src="room_dining.mp4" controls playsinline preload="none" poster="img/room_dining_poster.jpg"></video><p>ห้องทานอาหาร: เก้าอี้ 6 ตัวดึงออก · 8 วินาที</p></div>
+    <div><video src="master_bedroom_animated.mp4" controls playsinline preload="none" poster="img/master_anim_poster.jpg"></video><p>ห้องนอนใหญ่: ทางเดินเข้าห้องน้ำ ตู้เปิด ลิ้นชักเลื่อน · 8 วินาที</p></div>
+    <div><video src="room_kids.mp4" controls playsinline preload="none" poster="img/room_kids_poster.jpg"></video><p>ห้องนอน 2: ตู้เปิด ลิ้นชักเลื่อน โต๊ะเด็กขยับ · 8 วินาที</p></div>
+    <div><video src="room_office.mp4" controls playsinline preload="none" poster="img/room_office_poster.jpg"></video><p>ห้องทำงาน: เก้าอี้เลื่อนออก ลิ้นชักโต๊ะเปิด · 8 วินาที</p></div>
   </div>
 </div></section>
 
