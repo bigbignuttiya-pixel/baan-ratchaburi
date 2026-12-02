@@ -518,7 +518,7 @@ void main(){vP=aP;vN=aN;vM=int(aM+0.5);int zz=int(aZ+0.5);vH=zz>=100?1:0;vZ=zz-1
 const VS_SH=`#version 300 es
 layout(location=0) in vec3 aP;layout(location=2) in float aM;uniform mat4 uVP;out vec3 vY;flat out int vM;void main(){vY=aP;vM=int(aM+.5);gl_Position=uVP*vec4(aP,1.0);}`;
 const FS_SH=`#version 300 es
-precision highp float;in vec3 vY;flat in int vM;uniform float uCut;out vec4 o;void main(){if(vY.y>uCut&&vY.x>-1.3&&vY.x<17.3&&vY.z>-.4&&vY.z<15.4)discard;if(vM==31||vM==30)discard;o=vec4(1);}`;
+precision highp float;in vec3 vY;flat in int vM;uniform float uCut;uniform float uSecX;out vec4 o;void main(){if((vY.y>uCut||vY.x>uSecX)&&vY.x>-1.3&&vY.x<17.3&&vY.z>-.4&&vY.z<15.4)discard;if(vM==31||vM==30)discard;o=vec4(1);}`;
 const COMMON=`
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
@@ -531,13 +531,13 @@ vec3 sky(vec3 d){float t=clamp(d.y,0.,1.);vec3 c=mix(uSkyHor,uSkyTop,pow(t,.55))
   else c=mix(uSkyHor,vec3(.30,.32,.26)*(1.-.9*uNight),clamp(-d.y*6.,0.,1.));
   return c;}
 uniform vec2 uRes;uniform vec3 uEye;
-float fogF(vec3 p){return 1.-exp(-length(uEye-p)*.0035);}
+uniform float uFogK;float fogF(vec3 p){return 1.-exp(-length(uEye-p)*uFogK);}
 `;
 const FS=`#version 300 es
 precision highp float;precision highp sampler2DShadow;
 in vec3 vP;in vec3 vN;flat in int vM;flat in int vZ;flat in int vH;
 layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;
-uniform mat4 uLVP;uniform sampler2DShadow uSM;uniform float uSMs;uniform float uCut;uniform int uSel;uniform float uTime;
+uniform mat4 uLVP;uniform sampler2DShadow uSM;uniform float uSMs;uniform float uCut;uniform float uSecX;uniform int uSel;uniform float uTime;
 uniform vec3 uAcc;uniform vec3 uWood;uniform vec3 uStone;
 uniform vec3 uZW[14];uniform vec3 uZC[14];uniform vec4 uVar;uniform vec3 uLC;uniform vec3 uZWd[14];uniform float uZF[14];uniform float uZL[14];uniform vec4 uL[17];uniform float uLI[17];
 ${COMMON}
@@ -567,8 +567,8 @@ vec3 brdf(vec3 n,vec3 v,vec3 l,vec3 alb,float rough,float metal){vec3 h=normaliz
   float a=max(rough*rough,.002),a2=a*a;float dd=nh*nh*(a2-1.)+1.;float D=a2/(PI*dd*dd);float k=(rough+1.)*(rough+1.)/8.;float G=nv/(nv*(1.-k)+k)*nl/(nl*(1.-k)+k);
   vec3 F0=mix(vec3(.04),alb,metal);vec3 F=F0+(1.-F0)*pow(1.-vh,5.);return ((1.-F)*(1.-metal)*alb/PI+min(D*G*F/max(4.*nv*nl,1e-3),vec3(40.)))*nl;}
 void main(){
-  vec3 p=vP;bool inH=p.x>-1.3&&p.x<17.3&&p.z>-.4&&p.z<15.4;if(p.y>uCut&&inH)discard;
-  vec3 n=normalize(vN);if(!gl_FrontFacing){if(uCut<50.&&inH){o0=vec4(.012,.012,.013,1.);o1=vec4(0,0,0,1);return;}n=-n;}
+  vec3 p=vP;bool inH=p.x>-1.3&&p.x<17.3&&p.z>-.4&&p.z<15.4;if((p.y>uCut||p.x>uSecX)&&inH)discard;
+  vec3 n=normalize(vN);if(!gl_FrontFacing){if((uCut<50.||uSecX<50.)&&inH){o0=vec4(.012,.012,.013,1.);o1=vec4(0,0,0,1);return;}n=-n;}
   vec3 V=normalize(uEye-p);
   vec3 alb=vec3(.8);float rough=.85;float metal=0.;float ao=1.;vec3 emis=vec3(0);float sheen=0.;
   vec2 uvf=abs(n.x)>.5?p.zy:(abs(n.z)>.5?p.xy:p.xz);
@@ -645,9 +645,9 @@ void main(){
   float f=fogF(p);vec3 fc=sky(normalize(p-uEye));
   o0=vec4(c*(1.-f)+fc*f,1.);o1=vec4(ambD*(1.-f),1.);}`;
 const FS_GLASS=`#version 300 es
-precision highp float;in vec3 vP;in vec3 vN;flat in int vM;flat in int vZ;layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;uniform float uCut;
+precision highp float;in vec3 vP;in vec3 vN;flat in int vM;flat in int vZ;layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;uniform float uSecX;uniform float uCut;
 ${COMMON}
-void main(){vec3 p=vP;if(p.y>uCut&&p.x>-1.3&&p.x<17.3&&p.z>-.4&&p.z<15.4)discard;vec3 n=normalize(vN);vec3 V=normalize(uEye-p);if(dot(n,V)<0.)n=-n;
+void main(){vec3 p=vP;if((p.y>uCut||p.x>uSecX)&&p.x>-1.3&&p.x<17.3&&p.z>-.4&&p.z<15.4)discard;vec3 n=normalize(vN);vec3 V=normalize(uEye-p);if(dot(n,V)<0.)n=-n;
   vec3 R=reflect(-V,n);vec3 rc=sky(R);if(R.y<0.)rc=uSkyHor*vec3(.3,.32,.26);
   float F=.04+.96*pow(1.-max(dot(n,V),0.),5.);vec3 H=normalize(uSun+V);
   vec3 c=rc+uSunCol*pow(max(dot(n,H),0.),600.)*40.;
@@ -657,7 +657,7 @@ const VS_FS=`#version 300 es
 const vec2 P[3]=vec2[](vec2(-1,-1),vec2(3,-1),vec2(-1,3));out vec2 vU;void main(){vU=P[gl_VertexID];gl_Position=vec4(vU,1.,1.);}`;
 const FS_SKY=`#version 300 es
 precision highp float;in vec2 vU;layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;uniform mat4 uIVP;${COMMON}
-void main(){vec4 a=uIVP*vec4(vU,-1,1),b=uIVP*vec4(vU,1,1);vec3 d=normalize(b.xyz/b.w-a.xyz/a.w);o0=vec4(sky(d),1.);o1=vec4(0,0,0,1);}`;
+uniform float uKey;void main(){vec4 a=uIVP*vec4(vU,-1,1),b=uIVP*vec4(vU,1,1);vec3 d=normalize(b.xyz/b.w-a.xyz/a.w);o0=uKey>.5?vec4(3.,0.,3.,1.):vec4(sky(d),1.);o1=vec4(0,0,0,1);}`;
 // SSAO from depth
 const FS_AO=`#version 300 es
 precision highp float;in vec2 vU;out vec4 o;uniform sampler2D uD;uniform mat4 uIP;uniform mat4 uPR;uniform vec3 uK[16];uniform vec2 uRes;uniform float uRad;
@@ -798,15 +798,15 @@ function render(time){
   const ctr=[8,2,8];const lp=[ctr[0]+E.sun[0]*50,ctr[1]+E.sun[1]*50,ctr[2]+E.sun[2]*50];
   const LVP=mul(ortho(-25,25,-25,25,1,110),look(lp,ctr,Math.abs(E.sun[1])>0.98?[1,0,0]:[0,1,0]));
   gl.bindFramebuffer(gl.FRAMEBUFFER,smFB);gl.viewport(0,0,SMS,SMS);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);
-  gl.useProgram(P_SH.p);gl.uniformMatrix4fv(P_SH.u.uVP,false,LVP);gl.uniform1f(P_SH.u.uCut,CUT);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,4);
+  gl.useProgram(P_SH.p);gl.uniformMatrix4fv(P_SH.u.uVP,false,LVP);gl.uniform1f(P_SH.u.uCut,CUT);gl.uniform1f(P_SH.u.uSecX,window.SECX??99);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,4);
   gl.bindVertexArray(VO.v);gl.drawArrays(gl.TRIANGLES,0,VO.n);gl.bindVertexArray(VD.v);gl.drawArrays(gl.TRIANGLES,0,VD.n);gl.disable(gl.POLYGON_OFFSET_FILL);
   // scene → HDR MRT
   gl.bindFramebuffer(gl.FRAMEBUFFER,RT.scene);gl.viewport(0,0,Wd,Ht);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   const PR=persp(fov*Math.PI/180,Wd/Ht,near,400);if(!CAM&&MODE!=='walk'&&Wd/Ht<1)PR[9]=-0.28;const VW=look(eye,tgt,[0,1,0]);const VP=mul(PR,VW);
-  const setEnv=u=>{gl.uniform3fv(u.uSun,E.sun);gl.uniform3fv(u.uSunCol,E.sunCol);gl.uniform3fv(u.uSkyTop,E.top);gl.uniform3fv(u.uSkyHor,E.hor);gl.uniform2f(u.uRes,Wd,Ht);gl.uniform3fv(u.uEye,eye);gl.uniform1f(u.uNight,E.night);};
-  gl.depthMask(false);gl.disable(gl.DEPTH_TEST);gl.useProgram(P_SKY.p);setEnv(P_SKY.u);gl.uniformMatrix4fv(P_SKY.u.uIVP,false,inv(VP));quad();
+  const setEnv=u=>{gl.uniform1f(u.uFogK,window.FOGK??.0035);gl.uniform3fv(u.uSun,E.sun);gl.uniform3fv(u.uSunCol,E.sunCol);gl.uniform3fv(u.uSkyTop,E.top);gl.uniform3fv(u.uSkyHor,E.hor);gl.uniform2f(u.uRes,Wd,Ht);gl.uniform3fv(u.uEye,eye);gl.uniform1f(u.uNight,E.night);};
+  gl.depthMask(false);gl.disable(gl.DEPTH_TEST);gl.useProgram(P_SKY.p);setEnv(P_SKY.u);gl.uniform1f(P_SKY.u.uKey,window.SKYKEY?1:0);gl.uniformMatrix4fv(P_SKY.u.uIVP,false,inv(VP));quad();
   gl.depthMask(true);gl.enable(gl.DEPTH_TEST);
-  const u=P_MAIN.u;gl.useProgram(P_MAIN.p);setEnv(u);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniformMatrix4fv(u.uLVP,false,LVP);gl.uniform1f(u.uSMs,SMS);gl.uniform1f(u.uCut,CUT);
+  const u=P_MAIN.u;gl.useProgram(P_MAIN.p);setEnv(u);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniformMatrix4fv(u.uLVP,false,LVP);gl.uniform1f(u.uSMs,SMS);gl.uniform1f(u.uCut,CUT);gl.uniform1f(u.uSecX,window.SECX??99);
   gl.uniform1i(u.uSel,MODE==='doll'&&!CAM?SEL:-1);gl.uniform1f(u.uTime,(time||0)/1000);
   gl.uniform3fv(u.uAcc,hex(S.acc));gl.uniform3fv(u.uWood,hex(S.wood));gl.uniform3fv(u.uStone,hex(S.stone));
   const zw=[],zc=[],zf=[],zd=[];for(let i=0;i<14;i++){const z=S.Z[i];zw.push(...hex(i===0?S.wall:z.wall));zc.push(...hex(i===0?'#888888':z.furn));zf.push(i===0?0:z.floor);zd.push(...hex(WOODS[i===0?0:(z.wood||0)][1]));}
@@ -815,7 +815,7 @@ function render(time){
   gl.uniform4fv(u.uL,lp2);gl.uniform1fv(u.uLI,li);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,smTex);gl.uniform1i(u.uSM,0);
   gl.bindVertexArray(VO.v);gl.drawArrays(gl.TRIANGLES,0,VO.n);gl.bindVertexArray(VD.v);gl.drawArrays(gl.TRIANGLES,0,VD.n);
-  gl.useProgram(P_GL.p);setEnv(P_GL.u);gl.uniformMatrix4fv(P_GL.u.uVP,false,VP);gl.uniform1f(P_GL.u.uCut,CUT);
+  gl.useProgram(P_GL.p);setEnv(P_GL.u);gl.uniformMatrix4fv(P_GL.u.uVP,false,VP);gl.uniform1f(P_GL.u.uCut,CUT);gl.uniform1f(P_GL.u.uSecX,window.SECX??99);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.bindVertexArray(VG.v);gl.drawArrays(gl.TRIANGLES,0,VG.n);gl.bindVertexArray(VDG.v);gl.drawArrays(gl.TRIANGLES,0,VDG.n);gl.depthMask(true);gl.disable(gl.BLEND);
   gl.disable(gl.DEPTH_TEST);
   // SSAO
