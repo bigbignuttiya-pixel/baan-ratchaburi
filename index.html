@@ -131,7 +131,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betw
 </style>
 </head>
 <body>
-<nav><div class="wrap"><b>บ้านราชบุรี</b><a href="#board">แผ่นนำเสนอ</a><a href="#gallery">ภาพ</a><a href="#video">วิดีโอ</a><a href="#rooms3d">แต่ละห้อง</a><a href="#plans">ผังบ้าน</a><a href="#interior">ตกแต่งภายใน</a><a href="#specs">วัสดุ</a><a href="#drawings">แบบ 2D</a><a href="#budget">งบ & แผนงาน</a><a href="#changes">การแก้แบบ</a><a class="btn pri" href="studio.html">เปิดโมเดล 3D</a></div></nav>
+<nav><div class="wrap"><b>บ้านราชบุรี</b><a href="#board">แผ่นนำเสนอ</a><a href="#styles">2 สไตล์</a><a href="#gallery">ภาพ</a><a href="#video">วิดีโอ</a><a href="#rooms3d">แต่ละห้อง</a><a href="#plans">ผังบ้าน</a><a href="#interior">ตกแต่งภายใน</a><a href="#specs">วัสดุ</a><a href="#drawings">แบบ 2D</a><a href="#budget">งบ & แผนงาน</a><a href="#changes">การแก้แบบ</a><a class="btn pri" href="studio.html">เปิดโมเดล 3D</a></div></nav>
 
 <header class="hero">
   <img src="img/01_exterior_day.jpg" alt="ภาพจำลองภายนอกบ้านราชบุรี ตอนกลางวัน">
@@ -154,6 +154,18 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betw
   <a href="img/board.jpg" target="_blank"><img src="img/board.jpg" alt="แผ่นนำเสนอบ้านราชบุรี" loading="lazy" style="width:100%;max-width:900px;display:block;margin:0 auto;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.15)"></a>
   <p class="note" style="text-align:center">แตะที่ภาพเพื่อเปิดไฟล์ความละเอียดเต็ม 2400×3200 สำหรับดาวน์โหลดหรือพิมพ์</p>
 </div></section>
+<section class="band" id="styles" style="background:var(--soft)"><div class="wrap">
+  <h2>ตกแต่ง 2 แบบ — มุมห้องทานอาหารมองไปครัว</h2>
+  <div class="cmp" id="cmp"><img src="img/style_b_dining.jpg" alt="แบบ B"><div class="cmpA"><img src="img/style_a_dining.jpg" alt="แบบ A"></div><div class="cmpH"><span>⇆</span></div><b class="tA">แบบ A · Warm Luxury</b><b class="tB">แบบ B · Natural Oak</b><input type="range" min="0" max="100" value="50" aria-label="เลื่อนเปรียบเทียบ"></div>
+  <div class="grid2" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px">
+    <div><b>แบบ A · Warm Luxury</b><p class="note">พื้นหินอ่อนขาวลายเทา ตู้ไม้วอลนัท ผนังแผงครีม เก้าอี้ผ้าสีเข้ม โต๊ะไม้ โคมเส้นทองเหลือง</p></div>
+    <div><b>แบบ B · Natural Oak</b><p class="note">พื้นปูนขัดมันโทนอุ่น ไม้โอ๊คอ่อนทั้งผนังและตู้ ผ้าม่านโปร่ง เก้าอี้ไม้เบาะครีม แสงแดดเข้าเป็นริ้ว</p></div>
+  </div>
+</div></section>
+<style>.cmp{position:relative;aspect-ratio:5/3;border-radius:14px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.15);touch-action:pan-y}.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cmpA{position:absolute;inset:0;clip-path:inset(0 50% 0 0)}.cmpH{position:absolute;top:0;bottom:0;left:50%;width:3px;background:#fff;transform:translateX(-50%)}.cmpH span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;color:#333;border-radius:50%;width:38px;height:38px;display:grid;place-items:center;font-weight:700}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}.cmp b{position:absolute;top:10px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;padding:4px 10px;border-radius:999px}.tA{left:10px}.tB{right:10px}</style>
+<script>(()=>{const c=document.getElementById('cmp'),r=c.querySelector('input'),a=c.querySelector('.cmpA'),h=c.querySelector('.cmpH');r.oninput=()=>{a.style.clipPath='inset(0 '+(100-r.value)+'% 0 0)';h.style.left=r.value+'%';};})();</script>
 <section class="band" id="gallery"><div class="wrap">
   <h2>บ้านทั้งหลังในภาพเรนเดอร์ จากสวนหน้าบ้านถึงห้องนอน</h2>
   <p class="lead">ภาพทุกภาพเรนเดอร์จากโมเดล 3D ตามแบบล่าสุดที่ยืนยันแล้ว แตะภาพเพื่อดูขนาดเต็ม</p>
